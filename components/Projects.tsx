@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import SectionHeader from "./SectionHeader";
@@ -17,7 +18,7 @@ const projectScreenshots: Record<string, string> = {
   inventori_lab_makn: "/InventarisLab.png",
 };
 
-const projectFilters: Array<{ label: string; value: ProjectCategory | "Semua" }> = [
+const baseProjectFilters: Array<{ label: string; value: ProjectCategory | "Semua" }> = [
   { label: "Semua", value: "Semua" },
   { label: "Frontend", value: "Frontend" },
   { label: "Backend", value: "Backend" },
@@ -303,7 +304,11 @@ function ProjectDetail({ project, onUnavailableDemo }: ProjectDetailProps) {
   );
 }
 
-export default function Projects() {
+type ProjectsProps = {
+  mode?: "featured" | "all";
+};
+
+export default function Projects({ mode = "featured" }: ProjectsProps) {
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [profileUrl, setProfileUrl] = useState(githubProfileUrl());
   const [username, setUsername] = useState(site.githubUsername);
@@ -315,12 +320,13 @@ export default function Projects() {
   const visibleRepos = selectedCategory === "Semua"
     ? repos
     : repos.filter((project) => project.category === selectedCategory);
-
-  useEffect(() => {
-    if (!selected && visibleRepos.length > 0) {
-      setSelected(visibleRepos[0]);
-    }
-  }, [selected, visibleRepos]);
+  const projectFilters = repos.some((project) => project.category === "Lainnya")
+    ? [...baseProjectFilters, { label: "Lainnya", value: "Lainnya" as const }]
+    : baseProjectFilters;
+  const activeProject =
+    selected && visibleRepos.some((project) => project.id === selected.id)
+      ? selected
+      : (visibleRepos[0] ?? null);
 
   useEffect(() => {
     if (!notification) return;
@@ -330,10 +336,11 @@ export default function Projects() {
 
   useEffect(() => {
     let cancelled = false;
+    const endpoint = mode === "all" ? "/api/github/repos?scope=all" : "/api/github/repos?scope=featured";
 
     async function load(silent = false) {
       try {
-        const res = await fetch("/api/github/repos", { cache: "no-store" });
+        const res = await fetch(endpoint, { cache: "no-store" });
         const data = await res.json();
 
         if (!res.ok) {
@@ -372,15 +379,31 @@ export default function Projects() {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [mode]);
 
   return (
     <section id="projects" className="section-padding bg-surface-container-lowest overflow-hidden relative">
       <div className="container-site relative z-10">
+        {mode === "all" && (
+          <div className="mb-8 flex justify-center sm:justify-start">
+            <Link
+              href="/#projects"
+              className="btn-secondary inline-flex text-xs !px-4 !py-2 items-center gap-2"
+            >
+              <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true" />
+              Kembali ke Beranda
+            </Link>
+          </div>
+        )}
+
         <SectionHeader
-          label="Proyek"
-          title="Semua Proyek"
-          subtitle={`Repositori publik dari GitHub · @${username}`}
+          label={mode === "all" ? "Other Projects" : "Proyek"}
+          title={mode === "all" ? "All Projects" : "Proyek Pilihan"}
+          subtitle={
+            mode === "all"
+              ? `Seluruh repositori publik dari GitHub · @${username}`
+              : `Proyek unggulan dari GitHub · @${username}`
+          }
         />
 
         {!loading && !error && repos.length > 0 && (
@@ -462,7 +485,7 @@ export default function Projects() {
               <div className="grid items-start gap-5 lg:grid-cols-[minmax(17rem,0.85fr)_minmax(0,1.5fr)]">
                 <div className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
                   {visibleRepos.map((project, index) => {
-                    const isSelected = selected?.id === project.id;
+                    const isSelected = activeProject?.id === project.id;
 
                     return (
                       <button
@@ -516,10 +539,10 @@ export default function Projects() {
 
                 <div className="min-w-0">
                   <AnimatePresence mode="wait">
-                    {selected ? (
+                    {activeProject ? (
                       <ProjectDetail
-                        key={selected.id}
-                        project={selected}
+                        key={activeProject.id}
+                        project={activeProject}
                         onUnavailableDemo={() => setNotification("Demo live belum tersedia untuk proyek ini.")}
                       />
                     ) : (
@@ -546,7 +569,24 @@ export default function Projects() {
               </p>
             )}
 
-            <div className="mt-10 text-center">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              {mode === "featured" ? (
+                <Link
+                  href="/other"
+                  className="btn-primary inline-flex text-sm items-center gap-2"
+                >
+                  All Projects
+                  <i className="fa-solid fa-arrow-right text-sm" aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  href="/#projects"
+                  className="btn-secondary inline-flex text-sm items-center gap-2"
+                >
+                  <i className="fa-solid fa-arrow-left text-sm" aria-hidden="true" />
+                  Kembali ke Beranda
+                </Link>
+              )}
               <a
                 href={profileUrl}
                 target="_blank"

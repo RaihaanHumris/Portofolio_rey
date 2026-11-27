@@ -2,14 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { navLinks, site, type SectionId } from "@/lib/site";
 
 export default function Navbar() {
-  const [active, setActive] = useState<SectionId>("home");
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
+  const [active, setActive] = useState<SectionId>(pathname === "/other" ? "projects" : "home");
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    if (!isHome) return;
+
     const elements = navLinks
       .map((l) => document.getElementById(l.id))
       .filter((el): el is HTMLElement => el !== null);
@@ -30,7 +36,7 @@ export default function Navbar() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -39,10 +45,22 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  const currentActive: SectionId = isHome ? active : pathname === "/other" ? "projects" : active;
+
+  const getHref = (id: SectionId, href: string) => {
+    if (isHome) return href;
+    return id === "home" ? "/" : `/${href}`;
+  };
+
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     setActive(id as SectionId);
     setMenuOpen(false);
+
+    if (!isHome) {
+      router.push(id === "home" ? "/" : `/#${id}`);
+      return;
+    }
 
     if (id === "home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -76,7 +94,7 @@ export default function Navbar() {
         aria-label="Navigasi utama"
       >
         <a
-          href="#home"
+          href={isHome ? "#home" : "/"}
           onClick={(e) => handleScroll(e, "home")}
           className="shrink-0 mb-4 rounded-xl overflow-hidden hover:opacity-90 transition-opacity"
           aria-label={`${site.brand} — beranda`}
@@ -94,11 +112,11 @@ export default function Navbar() {
 
         <nav className="flex flex-1 flex-col items-center justify-center gap-3 w-full px-2">
           {navLinks.map((link) => {
-            const isActive = active === link.id;
+            const isActive = currentActive === link.id;
             return (
               <a
                 key={link.id}
-                href={link.href}
+                href={getHref(link.id, link.href)}
                 onClick={(e) => handleScroll(e, link.id)}
                 aria-label={link.label}
                 aria-current={isActive ? "page" : undefined}
@@ -196,7 +214,7 @@ export default function Navbar() {
 
               <ul className="p-2 space-y-0.5">
                 {navLinks.map((link, i) => {
-                  const isActive = active === link.id;
+                  const isActive = currentActive === link.id;
                   return (
                     <motion.li
                       key={link.id}
@@ -205,7 +223,7 @@ export default function Navbar() {
                       transition={{ delay: 0.06 + i * 0.04 }}
                     >
                       <a
-                        href={link.href}
+                        href={getHref(link.id, link.href)}
                         onClick={(e) => handleScroll(e, link.id)}
                         aria-current={isActive ? "page" : undefined}
                         className={menuLinkClass(isActive)}

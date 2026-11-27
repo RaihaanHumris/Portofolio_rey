@@ -106,7 +106,21 @@ function inferProjectCategory(language: string | null, stack: string[], descript
   return "Lainnya";
 }
 
-export async function fetchGitHubRepos(limit = 100): Promise<GitHubRepo[]> {
+/** Daftar sementara repositori yang ditampilkan di halaman utama bagian Proyek (case-insensitive) */
+export const VISIBLE_PROJECT_REPOS = [
+  "raizestream",
+  "nur-art-shop_lb",
+  "reytype",
+  "telda-app",
+  "inventori_lab_makn",
+] as const;
+
+export type ProjectScope = "featured" | "all";
+
+export async function fetchGitHubRepos(
+  limit = 100,
+  scope: ProjectScope = "all"
+): Promise<GitHubRepo[]> {
   const username = getGitHubUsername();
   const headers: HeadersInit = {
     Accept: "application/vnd.github+json",
@@ -128,9 +142,24 @@ export async function fetchGitHubRepos(limit = 100): Promise<GitHubRepo[]> {
   }
 
   const data = (await res.json()) as GitHubApiRepo[];
+  const featuredRepoOrder = new Map<string, number>(
+    VISIBLE_PROJECT_REPOS.map((name, index) => [name.toLowerCase(), index])
+  );
 
   const validRepos = data
-    .filter((repo) => !repo.fork && !repo.archived && !repo.private)
+    .filter((repo) => {
+      if (repo.fork || repo.archived || repo.private) return false;
+      if (scope === "featured") {
+        return featuredRepoOrder.has(repo.name.toLowerCase());
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      const orderA = featuredRepoOrder.get(a.name.toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+      const orderB = featuredRepoOrder.get(b.name.toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
+      return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime();
+    })
     .map((repo) => {
       const homepage = normalizeLiveDemoUrl(repo.homepage);
       return { repo, homepage };
@@ -185,7 +214,7 @@ export async function fetchGitHubRepos(limit = 100): Promise<GitHubRepo[]> {
             }
           }
         }
-      } catch (err) {
+      } catch {
         // ignore fetch errors for raw files
       }
 

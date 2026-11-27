@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "@/lib/animations";
 import { githubProfileUrl, navLinks, site } from "@/lib/site";
@@ -11,6 +13,9 @@ const social = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   return (
     <motion.footer
       variants={staggerContainer(0.08, 0.05)}
@@ -44,9 +49,21 @@ export default function Footer() {
               <ul className="space-y-2">
                 {navLinks.map((link) => (
                   <li key={link.id}>
-                    <a href={link.href} className="text-sm text-slate-400 hover:text-white transition-colors">
-                      {link.label}
-                    </a>
+                    {isHome ? (
+                      <a
+                        href={link.href}
+                        className="text-sm text-slate-400 hover:text-white transition-colors"
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.id === "home" ? "/" : `/${link.href}`}
+                        className="text-sm text-slate-400 hover:text-white transition-colors"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
