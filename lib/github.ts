@@ -18,17 +18,6 @@ export type GitHubRepo = {
 
 export type ProjectCategory = "Frontend" | "Backend" | "Fullstack" | "Lainnya";
 
-/** Daftar sementara repositori yang ditampilkan di halaman utama bagian Proyek (case-insensitive) */
-export const VISIBLE_PROJECT_REPOS = [
-  "raizestream",
-  "nur-art-shop_lb",
-  "reytype",
-  "telda-app",
-  "inventori_lab_makn",
-] as const;
-
-export type ProjectScope = "featured" | "all";
-
 type GitHubApiRepo = {
   id: number;
   name: string;
@@ -49,63 +38,6 @@ type GitHubApiRepo = {
 
 export function getGitHubUsername() {
   return process.env.GITHUB_USERNAME?.trim() || site.githubUsername;
-}
-
-const BOILERPLATE_README = [
-  "this is a next.js project bootstrapped with",
-  "bootstrapped with create-next-app",
-  "look at the next.js github repository",
-];
-
-const GENERIC_DESCRIPTIONS = ["proyek web di github.", "no description provided."];
-
-/**
- * Deskripsi repo ditulis pemiliknya sendiri dan sering berisi markup mentah
- * atau kredensial demo. Bersihkan sebelum tampil di halaman publik.
- */
-export function cleanDescription(input: string | null | undefined): string {
-  if (!input) return "";
-
-  let text = input
-    // markdown link -> teksnya saja
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    // kode inline dan penekanan
-    .replace(/[`*_~]+/g, "")
-    // heading / bullet di awal baris
-    .replace(/^\s*[#>-]+\s*/gm, "")
-    // html
-    .replace(/<[^>]+>/g, "")
-    // emoji dan simbol dekoratif
-    .replace(
-      /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,
-      ""
-    )
-    // tanda kutip pembungkus
-    .replace(/^["'“”]+|["'“”]+$/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  // kalau deskripsi menyebut akun demo, potong dari situ: jangan tampilkan kredensial
-  const hint = /(akun\s+demo(nya)?|demo\s+account|akun\s+uji|login\s+demo|kredensial|credentials)/i.exec(text);
-  if (hint) {
-    text = text.slice(0, hint.index).replace(/[\s,;:.·-]+$/, "");
-  }
-
-  // sisa kredensial lain: "pass = password", "password: 12345", dst.
-  text = text
-    .replace(/\b(pass(word)?|pwd|sandi|pin)\s*[:=]\s*\S+/gi, "")
-    .replace(/\b(admin|user(name)?)\s*[:=]\s*[\w.@-]+\s*(?=(pass|pwd|sandi))/gi, "")
-    .replace(/\b(email|user)\s*[:=]\s*[\w.+-]+@[\w.-]+/gi, "")
-    .replace(/\b(pass(word)?|pwd|sandi)\b\s*[:=]?\s*$/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
-    .trim();
-
-  const lower = text.toLowerCase();
-  if (!text || GENERIC_DESCRIPTIONS.includes(lower)) return "";
-  if (BOILERPLATE_README.some((p) => lower.includes(p))) return "";
-
-  return text;
 }
 
 export function formatRepoTitle(name: string) {
@@ -174,6 +106,17 @@ function inferProjectCategory(language: string | null, stack: string[], descript
   return "Lainnya";
 }
 
+/** Daftar sementara repositori yang ditampilkan di halaman utama bagian Proyek (case-insensitive) */
+export const VISIBLE_PROJECT_REPOS = [
+  "raizestream",
+  "nur-art-shop_lb",
+  "reytype",
+  "telda-app",
+  "inventori_lab_makn",
+] as const;
+
+export type ProjectScope = "featured" | "all";
+
 export async function fetchGitHubRepos(
   limit = 100,
   scope: ProjectScope = "all"
@@ -227,7 +170,7 @@ export async function fetchGitHubRepos(
     validRepos.map(async ({ repo, homepage }) => {
       const stack: string[] = [];
       const githubDescription = repo.description?.trim();
-      let description = githubDescription ?? "";
+      let description = githubDescription || "Proyek web di GitHub.";
 
       try {
         const pkgRes = await fetch(
@@ -272,14 +215,14 @@ export async function fetchGitHubRepos(
           }
         }
       } catch {
-        // repo tanpa package.json atau README bisa diabaikan
+        // ignore fetch errors for raw files
       }
 
       return {
         id: repo.id,
         name: repo.name,
         fullName: repo.full_name,
-        description: cleanDescription(description),
+        description,
         htmlUrl: repo.html_url,
         homepage,
         language: repo.language,
