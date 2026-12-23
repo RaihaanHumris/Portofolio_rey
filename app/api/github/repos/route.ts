@@ -1,18 +1,19 @@
-import { NextResponse } from "next/server";
-import { fetchGitHubRepos, getGitHubUsername } from "@/lib/github";
+import { NextRequest, NextResponse } from "next/server";
+import { fetchGitHubRepos, getGitHubUsername, type ProjectScope } from "@/lib/github";
 import { githubProfileUrl, site } from "@/lib/site";
 
-/** Revalidate every 10 minutes; webhook can force-refresh sooner */
-export const revalidate = 600;
+export async function GET(request: NextRequest) {
+  const scopeParam = request.nextUrl.searchParams.get("scope");
+  const scope: ProjectScope = scopeParam === "featured" ? "featured" : "all";
 
-export async function GET() {
   try {
-    const repos = await fetchGitHubRepos(100);
+    const repos = await fetchGitHubRepos(100, scope);
     return NextResponse.json(
       {
         username: getGitHubUsername(),
         displayName: site.githubName,
         profileUrl: githubProfileUrl(getGitHubUsername()),
+        scope,
         repos,
         fetchedAt: new Date().toISOString(),
       },

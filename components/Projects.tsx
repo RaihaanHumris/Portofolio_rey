@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { githubProfileUrl, site } from "@/lib/site";
 import { demoHostname, formatRepoTitle, type GitHubRepo } from "@/lib/github";
@@ -93,36 +94,63 @@ function Row({ project, index }: { project: GitHubRepo; index: number }) {
   );
 }
 
-export default function Projects() {
+export default function Projects({ mode = "featured" }: { mode?: "featured" | "all" }) {
+  const isAll = mode === "all";
   const [repos, setRepos] = useState<GitHubRepo[] | null>(null);
   const [error, setError] = useState(false);
   const profile = githubProfileUrl();
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/github/repos")
+    fetch(`/api/github/repos?scope=${mode}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => !cancelled && setRepos(d.repos ?? []))
       .catch(() => !cancelled && setError(true));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mode]);
 
   const featured = repos?.filter((r) => shot(r.name)) ?? [];
   const rest = repos?.filter((r) => !shot(r.name)) ?? [];
 
   return (
-    <section id="proyek" className="border-t border-line py-24 md:py-36">
+    <section
+      id="proyek"
+      className={isAll ? "pb-24 pt-28 md:pb-36 md:pt-36" : "border-t border-line py-24 md:py-36"}
+    >
       <div className="wrap">
         <div className="mb-16 flex flex-wrap items-end justify-between gap-6 md:mb-24" data-reveal>
-          <h2 className="font-display text-5xl leading-none md:text-6xl">Proyek</h2>
+          <div>
+            {isAll && (
+              <Link href="/" className="kicker link mb-5 inline-block">
+                ← Kembali ke beranda
+              </Link>
+            )}
+            {isAll ? (
+              <h1 className="font-display text-5xl leading-none md:text-6xl">Semua proyek</h1>
+            ) : (
+              <h2 className="font-display text-5xl leading-none md:text-6xl">Proyek</h2>
+            )}
+          </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted">
-            Diambil langsung dari repo publik di GitHub{" "}
-            <a className="link" href={profile} target="_blank" rel="noopener noreferrer">
-              @{site.githubUsername}
-            </a>
-            , diurutkan dari yang terakhir saya kerjakan.
+            {isAll ? (
+              <>
+                Seluruh repo publik di GitHub{" "}
+                <a className="link" href={profile} target="_blank" rel="noopener noreferrer">
+                  @{site.githubUsername}
+                </a>
+                , diurutkan dari pilihan utama lalu yang terakhir dikerjakan.
+              </>
+            ) : (
+              <>
+                Proyek pilihan dari GitHub{" "}
+                <a className="link" href={profile} target="_blank" rel="noopener noreferrer">
+                  @{site.githubUsername}
+                </a>
+                .
+              </>
+            )}
           </p>
         </div>
 
@@ -156,12 +184,23 @@ export default function Projects() {
 
         {rest.length > 0 && (
           <div className={featured.length ? "mt-28" : ""}>
-            <h3 className="kicker mb-4">Repo lainnya</h3>
+            <h3 className="kicker mb-4">{isAll ? "Semua repo lainnya" : "Repo pilihan lainnya"}</h3>
             <ul className="border-b border-line">
               {rest.map((p, i) => (
                 <Row key={p.id} project={p} index={featured.length + i} />
               ))}
             </ul>
+          </div>
+        )}
+
+        {!isAll && repos && repos.length > 0 && (
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-4" data-reveal>
+            <Link href="/other" className="btn">
+              Lihat semua proyek
+            </Link>
+            <a className="link text-sm text-muted" href={profile} target="_blank" rel="noopener noreferrer">
+              Buka GitHub @{site.githubUsername}
+            </a>
           </div>
         )}
       </div>
