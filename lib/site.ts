@@ -1,19 +1,18 @@
 export const site = {
   name: "Raihaan Humris",
-  shortName: "RH",
+  fullName: "Muhammad Raihaan Humris",
   brand: "ReyDev",
-  /** Sama dengan favicon di app/favicon.ico */
-  brandIcon: "/favicon.ico",
-  tagline: "Fullstack Web Developer",
-  location: "Ende, NTT",
+  role: "Web developer",
+  location: "Ende, Flores",
+  school: "MAKN Ende",
+  major: "Pengembangan Perangkat Lunak dan Gim",
   email: "raihaanhumris@gmail.com",
   whatsapp: "628233934478",
-  /** Nama tampilan di profil GitHub */
   githubName: "Muhammad Raihaan Humris",
-  /**
-   * @handle GitHub (tanpa spasi). Sesuaikan di .env: GITHUB_USERNAME=handle_anda
-   */
+  /** @handle GitHub. Bisa ditimpa lewat .env: GITHUB_USERNAME=handle_anda */
   githubUsername: "RaihaanHumris",
+  linkedin: "https://linkedin.com/in/raihaanhumris",
+  instagram: "https://instagram.com/reyhanhumris",
 } as const;
 
 export function githubProfileUrl(username: string = site.githubUsername) {
@@ -21,14 +20,14 @@ export function githubProfileUrl(username: string = site.githubUsername) {
 }
 
 export const navLinks = [
-  { id: "home", label: "Beranda", href: "#home", icon: "fa-solid fa-house" },
-  { id: "about", label: "Tentang", href: "#about", icon: "fa-solid fa-user" },
-  { id: "skills", label: "Keahlian", href: "#skills", icon: "fa-solid fa-code" },
-  { id: "projects", label: "Proyek", href: "#projects", icon: "fa-solid fa-folder-open" },
-  { id: "contact", label: "Kontak", href: "#contact", icon: "fa-solid fa-paper-plane" },
+  { id: "tentang", label: "Tentang", href: "#tentang" },
+  { id: "proyek", label: "Proyek", href: "#proyek" },
+  { id: "kontak", label: "Kontak", href: "#kontak" },
 ] as const;
 
 export type SectionId = (typeof navLinks)[number]["id"];
 
-/** Rail width (4.25rem) + left offset (~1rem) + breathing room */
-export const SIDEBAR_OFFSET = "6.75rem";
+export const stack = {
+  "Bahasa dan framework": ["HTML", "CSS", "JavaScript", "TypeScript", "PHP", "Laravel", "Next.js", "Node.js"],
+  "Alat dan database": ["MySQL", "Tailwind CSS", "Git", "WordPress"],
+} as const;

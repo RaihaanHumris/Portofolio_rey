@@ -1,83 +1,55 @@
-"use client";
-
-import { motion } from "framer-motion";
-import SectionHeader from "./SectionHeader";
-import StaggerContainer from "./StaggerContainer";
-import CountUp from "./CountUp";
-import FadeIn from "./FadeIn";
-import ProfilePhoto from "./ProfilePhoto";
-import { scaleIn } from "@/lib/animations";
+import Image from "next/image";
+import { site, stack } from "@/lib/site";
 
 export default function About() {
-  const stats = [
-    { value: 3, suffix: "+", label: "Tahun Pengalaman" },
-    { value: 7, suffix: "+", label: "Proyek" },
-    { value: 100, suffix: "%", label: "Kepuasan" },
-  ];
-
-  const tags = ["CORE_DEV", "FULLSTACK", "UI_BUILD"];
-
   return (
-    <section id="about" className="section-padding bg-surface-container-low overflow-hidden relative section-mesh">
-      <div className="container-site relative z-10">
-        <SectionHeader
-          label="Tentang Saya"
-          title="Siapa Saya?"
-          subtitle="Profil singkat & dedikasi dalam rekayasa web"
-        />
+    <section id="tentang" className="border-t border-line py-24 md:py-36">
+      <div className="wrap grid gap-14 md:grid-cols-12 md:gap-10">
+        <div className="md:col-span-4" data-reveal>
+          <figure className="w-full max-w-[17rem]">
+            <div className="frame-3d">
+              <div className="frame-3d-surface relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-line bg-ink-2">
+                <Image
+                  src="/about.jpg"
+                  alt={`Foto ${site.fullName}`}
+                  fill
+                  sizes="(min-width: 768px) 30vw, 90vw"
+                  className="object-cover grayscale transition duration-700 hover:grayscale-0"
+                />
+              </div>
+            </div>
+            <figcaption className="mt-5 text-sm text-muted">
+              {site.fullName}, {site.location}
+            </figcaption>
+          </figure>
+        </div>
 
-        <motion.div
-          className="glass-panel p-6 md:p-10"
-          initial={{ opacity: 0, y: 32 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-        >
-          <motion.div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
-            <FadeIn direction="left">
-              <ProfilePhoto />
-            </FadeIn>
+        <div className="md:col-span-7 md:col-start-6">
+          <h2 className="font-display text-5xl leading-none md:text-6xl" data-reveal>
+            Tentang
+          </h2>
 
-            <FadeIn direction="right" delay={0.15}>
-              <p className="text-on-surface-variant text-lg leading-relaxed mb-6">
-                Halo, saya <strong className="text-white font-bold">Muhammad Raihaan Humris</strong>, seorang Web Developer yang berbasis di <strong className="text-white font-bold">Ende, Nusa Tenggara Timur</strong>. Sebagai peserta didik di <strong className="text-white font-bold">MAKN Ende</strong> jurusan <strong className="text-white font-bold">Pengembangan Perangkat Lunak dan Gim</strong>, saya memiliki dedikasi tinggi untuk terus mengeksplorasi teknologi terbaru.
-              </p>
-              <p className="text-on-surface-variant text-lg leading-relaxed mb-8">
-                Saya percaya bahwa esensi dari seorang developer adalah kemampuannya dalam menghadirkan solusi yang efisien dan tepat sasaran. Dengan fokus pada penulisan kode yang bersih dan arsitektur sistem yang performan, saya siap membantu mentransformasi kebutuhan Anda menjadi aplikasi digital yang inovatif.
-              </p>
+          <div className="mt-10 space-y-5 text-lg leading-relaxed text-paper/85" data-reveal>
+            <p>
+              Nama saya {site.fullName}. Saya tinggal di Ende dan sekolah di {site.school}, jurusan{" "}
+              {site.major}.
+            </p>
+            <p>
+              Sehari-hari saya paling sering pakai Laravel untuk backend dan Next.js untuk frontend.
+              Bagian yang paling saya nikmati adalah saat rancangan di kertas berubah jadi aplikasi
+              yang bisa dipakai, seperti sistem inventaris lab dan aplikasi antrean digital.
+            </p>
+          </div>
 
-              <StaggerContainer className="flex flex-wrap gap-3 mb-10" stagger={0.08}>
-                {tags.map((tag) => (
-                  <motion.span
-                    key={tag}
-                    variants={scaleIn}
-                    whileHover={{ y: -2, borderColor: "rgba(255,255,255,0.35)" }}
-                    className="px-3 py-1.5 rounded-full border border-white/15 text-[10px] font-bold tracking-widest text-white/80 bg-white/[0.04] backdrop-blur-sm"
-                  >
-                    {tag}
-                  </motion.span>
-                ))}
-              </StaggerContainer>
-
-              <StaggerContainer className="grid grid-cols-3 gap-6 md:gap-8" stagger={0.12}>
-                {stats.map((stat) => (
-                  <motion.div
-                    key={stat.label}
-                    variants={scaleIn}
-                    className="card-modern p-5 text-center md:text-left"
-                  >
-                    <motion.div className="text-3xl md:text-4xl font-black text-white mb-2">
-                      <CountUp end={stat.value} suffix={stat.suffix} />
-                    </motion.div>
-                    <motion.div className="font-label text-[10px] uppercase tracking-widest text-slate-500">
-                      {stat.label}
-                    </motion.div>
-                  </motion.div>
-                ))}
-              </StaggerContainer>
-            </FadeIn>
-          </motion.div>
-        </motion.div>
+          <dl className="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2" data-reveal>
+            {Object.entries(stack).map(([group, items]) => (
+              <div key={group}>
+                <dt className="kicker mb-3">{group}</dt>
+                <dd className="leading-loose">{items.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );
